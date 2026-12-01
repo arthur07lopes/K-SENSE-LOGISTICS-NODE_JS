@@ -1,0 +1,83 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'payments' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">CONTROLE LOCAL</p>
+    <h1>Pagamentos</h1>
+    <p class="muted">Consulte expedições concluídas, pendentes ou não concluídas.</p>
+  </div>
+</section>
+
+<% if (reconciliationUnavailable) { %>
+  <p class="notice notice-warning" role="status">
+    Não foi possível confirmar o status de alguns pagamentos com a Stripe. Os registros continuam no status local atual; verifique a conexão e atualize esta página.
+  </p>
+<% } %>
+
+<nav class="catalog-tabs" aria-label="Filtrar histórico de pagamentos">
+  <a href="/payments" <%- filter === 'all' ? 'aria-current="page"' : '' %>>
+    Todos (<%= counts.all %>)
+  </a>
+  <a href="/payments?status=completed" <%- filter === 'completed' ? 'aria-current="page"' : '' %>>
+    Concluídos (<%= counts.completed %>)
+  </a>
+  <a href="/payments?status=not-completed" <%- filter === 'not-completed' ? 'aria-current="page"' : '' %>>
+    Não concluídos (<%= counts.notCompleted %>)
+  </a>
+</nav>
+
+<section class="panel">
+  <% if (!shipments.length) { %>
+    <p class="empty-state">Não há expedições neste filtro.</p>
+  <% } else { %>
+    <div
+      class="table-scroll"
+      role="region"
+      aria-label="Histórico de pagamentos; use as setas ou a rolagem horizontal se necessário"
+      tabindex="0"
+    >
+      <table>
+        <caption>Status dos pagamentos e documentos demonstrativos das expedições</caption>
+        <thead>
+          <tr>
+            <th scope="col">Referência</th>
+            <th scope="col">Destinatário</th>
+            <th scope="col">Data</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Pagamento</th>
+            <th scope="col">Documento</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% shipments.forEach(({ shipment, state }) => { %>
+            <tr>
+              <td>
+                <a href="/shipments/<%= shipment.id %>"><code><%= shipment.reference %></code></a>
+              </td>
+              <td><%= shipment.destinationNameSnapshot %></td>
+              <td><%= new Date(shipment.createdAt).toLocaleDateString('pt-BR') %></td>
+              <td><%= formatMoney(shipment.totalCents) %></td>
+              <td>
+                <% if (state === 'completed') { %>
+                  <span class="payment-status payment-status--completed">Concluído</span>
+                <% } else if (state === 'failed') { %>
+                  <span class="payment-status payment-status--failed">Não concluído</span>
+                <% } else { %>
+                  <span class="payment-status payment-status--pending">Pendente</span>
+                <% } %>
+              </td>
+              <td>
+                <a href="/shipments/<%= shipment.id %>/receipt">
+                  Baixar PDF demonstrativo
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+  <p class="muted">Os PDFs são gerados localmente e não dependem da Stripe. Não são notas fiscais e não têm validade fiscal.</p>
+</section>
+
+<%- include('../partials/fim-pagina') %>

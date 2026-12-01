@@ -1,0 +1,66 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'products' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">CATÁLOGO INTERNO</p>
+    <h1>Produtos arquivados</h1>
+    <p class="muted">Consulte produtos arquivados e exclua permanentemente os que não possuem histórico.</p>
+  </div>
+  <a class="button button-primary" href="/products">Voltar aos produtos</a>
+</section>
+
+<nav class="catalog-tabs" aria-label="Catálogo de produtos">
+  <a href="/products">Ativos</a>
+  <a href="/products/archived" aria-current="page">Arquivados</a>
+</nav>
+
+<section class="panel">
+  <% if (!products.length) { %>
+    <p class="empty-state">Nenhum produto arquivado.</p>
+  <% } else { %>
+    <div
+      class="table-scroll"
+      role="region"
+      aria-label="Tabela de produtos arquivados; use as setas ou a rolagem horizontal se necessário"
+      tabindex="0"
+    >
+      <table>
+        <caption>Produtos arquivados</caption>
+        <thead>
+          <tr>
+            <th scope="col">SKU</th>
+            <th scope="col">Produto</th>
+            <th scope="col">Fabricante / modelo</th>
+            <th scope="col">Saldo final</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach((product) => { %>
+            <tr>
+              <td><code><%= product.sku %></code></td>
+              <td><strong><%= product.name %></strong></td>
+              <td><%= product.manufacturer %><br><span class="muted"><%= product.model %></span></td>
+              <td><%= product.quantity %></td>
+              <td>
+                <form action="/products/<%= product.id %>/delete" method="post">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button
+                    class="text-button text-button-danger"
+                    type="submit"
+                    data-confirm="Excluir permanentemente este produto? Esta ação não pode ser desfeita."
+                  >Excluir permanentemente</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <p class="notice notice-info" role="note">
+      Produtos com movimentações de estoque ou expedições vinculadas não podem ser excluídos, para preservar o histórico.
+    </p>
+  <% } %>
+</section>
+
+<%- include('../partials/fim-pagina') %>

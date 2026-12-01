@@ -1,0 +1,41 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'destinations' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">EMPRESAS DE DESTINO</p>
+    <h1>Empresas destinatárias</h1>
+    <p class="muted">Consulte as empresas disponíveis para organizar uma expedição.</p>
+  </div>
+</section>
+
+<div class="company-grid">
+  <% companies.forEach((company) => { %>
+    <article class="company-card company-card--<%= company.slug %>">
+      <p class="company-code">EMPRESA DESTINO / <%= company.slug.toUpperCase() %></p>
+      <div class="company-logo company-logo--<%= company.slug %>">
+        <% if (company.logoUrl) { %>
+          <img
+            src="<%= company.logoUrl %>"
+            alt="Logo oficial de <%= company.name %>"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+          >
+        <% } else { %>
+          <span class="company-logo-fallback" aria-hidden="true"><%= company.name.slice(0, 2).toUpperCase() %></span>
+        <% } %>
+      </div>
+      <h2 class="company-name"><%= company.name %></h2>
+      <p><%= company.displayDescription || company.description %></p>
+      <a href="<%= company.website %>" target="_blank" rel="noopener noreferrer">
+        Acessar site oficial
+        <span class="visually-hidden">de <%= company.name %> (nova aba)</span>
+      </a>
+    </article>
+  <% }) %>
+</div>
+
+<p class="notice notice-info" role="note">
+  As empresas são referências de destino para a atividade. Este sistema não possui vínculo comercial nem transmite pedidos aos sites listados.
+</p>
+
+<%- include('../partials/fim-pagina') %>

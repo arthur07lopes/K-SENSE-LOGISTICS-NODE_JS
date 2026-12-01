@@ -1,0 +1,107 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'shipments' }) %>
+
+<% const shipmentStatusLabels = {
+  PAYMENT_PENDING: 'Aguardando pagamento',
+  PAYMENT_FAILED: 'Não concluída: pagamento não confirmado',
+  DEMO_CONFIRMED: 'Pagamento confirmado; registrada localmente'
+}; %>
+<% const returnedPaymentStatus = typeof paymentReturn !== 'undefined' ? paymentReturn : null; %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">COMPROVANTE INTERNO DE EXPEDIÇÃO</p>
+    <h1><%= shipment.reference %></h1>
+    <p class="muted">Empresa destinatária: <%= shipment.destinationNameSnapshot %> · Situação: <%= shipmentStatusLabels[shipment.status] || 'Em processamento' %></p>
+    <p class="muted">Pagamento: <%= shipment.Payment ? shipment.Payment.status : 'NÃO INICIADO' %></p>
+  </div>
+</section>
+
+<% if (returnedPaymentStatus === 'cancelled' && shipment.status === 'PAYMENT_PENDING') { %>
+  <p class="notice notice-warning" role="status">
+    O checkout foi fechado. A expedição permanece pendente até que a sessão expire ou o pagamento seja concluído.
+  </p>
+<% } else if (shipment.status === 'PAYMENT_PENDING') { %>
+  <p class="notice notice-warning" role="status">
+    Esta expedição ainda não foi concluída. O estoque está reservado enquanto o checkout aguarda confirmação da Stripe.
+    Se o pagamento falhar ou a sessão expirar, a expedição será cancelada e o saldo será restaurado.
+  </p>
+<% } else if (shipment.status === 'PAYMENT_FAILED') { %>
+  <p class="notice notice-error" role="alert">
+    O pagamento não foi confirmado. A expedição não foi concluída e o saldo reservado foi devolvido ao estoque.
+  </p>
+<% } %>
+
+<aside
+  id="payment-toast"
+  class="payment-toast"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  hidden
+  data-shipment-id="<%= shipment.id %>"
+  data-payment-return="<%= returnedPaymentStatus || '' %>"
+  data-shipment-status="<%= shipment.status %>"
+  data-payment-status="<%= shipment.Payment?.status || 'PENDING' %>"
+  data-receipt-url="/shipments/<%= shipment.id %>/receipt"
+>
+  <div class="payment-toast-indicator" aria-hidden="true"></div>
+  <div class="payment-toast-content">
+    <strong data-payment-toast-title></strong>
+    <p data-payment-toast-message></p>
+    <a class="button button-small button-primary" data-payment-receipt hidden href="/shipments/<%= shipment.id %>/receipt">
+      Baixar comprovante PDF
+    </a>
+  </div>
+  <button class="payment-toast-close" type="button" aria-label="Fechar notificação">&times;</button>
+</aside>
+
+<section class="panel">
+  <h2>Resumo da expedição</h2>
+  <p><strong>Empresa destinatária:</strong> <%= shipment.destinationNameSnapshot %></p>
+  <p><strong>Valor total dos itens:</strong> <%= formatMoney(shipment.totalCents) %></p>
+
+  <div
+      class="table-scroll"
+      role="region"
+      aria-label="Tabela dos itens expedidos; use as setas ou a rolagem horizontal se necessário"
+      tabindex="0"
+    >
+    <table>
+      <caption>Itens da expedição</caption>
+      <thead>
+        <tr>
+          <th scope="col">SKU</th>
+          <th scope="col">Produto</th>
+          <th scope="col">Especificações registradas</th>
+          <th scope="col">Qtd.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% shipment.items.forEach((item) => { %>
+          <tr>
+            <td><code><%= item.skuSnapshot %></code></td>
+            <td><%= item.nameSnapshot %></td>
+            <td><pre class="spec-list"><%= item.specificationsSnapshot %></pre></td>
+            <td><%= item.quantity %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <a class="button button-primary" href="/shipments/<%= shipment.id %>/receipt">
+    Baixar documento demonstrativo em PDF
+  </a>
+  <p class="muted">Gerado localmente, sem depender da Stripe. Não tem validade fiscal e não substitui uma NF-e.</p>
+
+  <% if (shipment.status === 'PAYMENT_PENDING') { %>
+    <form action="/shipments/<%= shipment.id %>/checkout" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="button button-primary" type="submit">Abrir ou tentar novamente o checkout</button>
+    </form>
+  <% } %>
+
+  <a class="button button-quiet" href="/shipments/new">Criar outra expedição</a>
+</section>
+
+<%- include('../partials/fim-pagina') %>

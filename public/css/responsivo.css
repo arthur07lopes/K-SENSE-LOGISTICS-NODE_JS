@@ -1,0 +1,204 @@
+@media (max-width: 1000px) {
+  .topbar { align-items: flex-start; flex-wrap: wrap; }
+  .main-nav { order: 3; width: 100%; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .dashboard-hero > div:first-child { grid-row: 1 / 3; }
+  .dashboard-hero .dashboard-system-stamp { grid-column: 2; grid-row: 1; }
+  .dashboard-hero > .button { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 680px) {
+  body.page-theme--dashboard,
+  body.page-theme--products,
+  body.page-theme--inventory,
+  body.page-theme--destinations,
+  body.page-theme--shipments,
+  body.page-theme--login,
+  body.page-theme--register { background-attachment: scroll; }
+  .page-wrap { width: min(100% - 1.2rem, 1440px); }
+  .topbar { padding: .8rem .7rem; }
+  .user-area { margin-left: auto; }
+  .main-nav { gap: .5rem .8rem; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .dashboard-hero > div:first-child,
+  .dashboard-hero .dashboard-system-stamp,
+  .dashboard-hero > .button { grid-column: 1; grid-row: auto; }
+  .dashboard-hero .dashboard-system-stamp { min-width: 0; }
+  .dashboard-activity .panel-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-activity-actions { flex-wrap: wrap; }
+  .dashboard-empty-state { margin: 1rem; }
+  .metric-grid, .company-grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .field-full { grid-column: auto; }
+  .shipment-select-item { grid-template-columns: minmax(0, 1fr); }
+  .confirm-panel { align-items: stretch; flex-direction: column; }
+  .confirm-panel .button { width: 100%; }
+  th, td { padding: .65rem .55rem; }
+  .image-preview { min-height: 280px; }
+  .image-preview img { max-height: 260px; }
+  .product-cell { min-width: 10rem; }
+  .product-image-link { width: min(100%, 12rem); }
+  .company-logo { height: 7.5rem; }
+  .company-logo img { max-height: 6rem; }
+  .company-logo--acer img,
+  .company-logo--kabum img,
+  .company-logo--lenovo img,
+  .company-logo--pichau img {
+    width: min(100%, 240px);
+    height: 6rem;
+  }
+}
+@media (max-width: 380px) {
+  body { font-size: .94rem; }
+  .brand-name { font-size: 1.2rem; }
+  .user-name { max-width: 6rem; overflow-wrap: anywhere; }
+  .main-nav a { font-size: .82rem; }
+  .panel, .metric-card, .company-card { padding: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-content { animation: none !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+html[data-text-size="true"] { font-size: 125%; }
+html[data-text-size="true"] h1 { font-size: clamp(2rem, 5.25vw, 3.65rem); }
+html[data-text-size="true"] h2 { font-size: clamp(1.15rem, 2.5vw, 1.65rem); }
+html[data-text-size="true"] .company-card h2 { font-size: clamp(.85rem, 1.69vw, 1.05rem); }
+html[data-text-size="true"] .dashboard-stat strong { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+html[data-text-size="true"] .dashboard-empty-code { font-size: clamp(1.6rem, 3.75vw, 2.4rem); }
+
+html[data-contrast="true"] {
+  color-scheme: dark;
+  --bg: #000;
+  --surface: #000;
+  --surface-2: #090909;
+  --surface-3: #171717;
+  --text: #fff;
+  --muted: #f5f5f5;
+  --line: #fff;
+  --blue: #8fe6ff;
+  --blue-dark: #001d35;
+  --yellow: #fff36b;
+  --shadow: none;
+}
+
+@media (max-width: 1200px) {
+  .topbar { flex-wrap: wrap; }
+  .brand { order: 1; }
+  .user-area { order: 2; margin-left: auto; }
+  .accessibility-controls { order: 3; width: 100%; }
+  .main-nav { order: 4; width: 100%; }
+}
+
+html[data-contrast="true"] body {
+  background: #000;
+  background-image: none;
+}
+html[data-contrast="true"] .topbar,
+html[data-contrast="true"] .site-footer,
+html[data-contrast="true"] .panel,
+html[data-contrast="true"] .metric-card,
+html[data-contrast="true"] .company-card,
+html[data-contrast="true"] .preview-banner,
+html[data-contrast="true"] .confirm-panel,
+html[data-contrast="true"] .auth-panel,
+html[data-contrast="true"] .dashboard-stat,
+html[data-contrast="true"] .dashboard-empty-state,
+html[data-contrast="true"] .dashboard-activity .panel-heading,
+html[data-contrast="true"] .manufacturer-preview,
+html[data-contrast="true"] .manufacturer-preview-visual,
+html[data-contrast="true"] .company-logo,
+html[data-contrast="true"] .image-preview,
+html[data-contrast="true"] .notice,
+html[data-contrast="true"] .shipment-select-item {
+  color: #fff;
+  background: #000;
+  border-color: #fff;
+  box-shadow: none;
+}
+html[data-contrast="true"] .dashboard-stat-code,
+html[data-contrast="true"] .dashboard-local-tag {
+  color: #fff;
+  background: #000;
+  border: 1px solid #fff;
+}
+html[data-contrast="true"] .manufacturer-preview {
+  --manufacturer-accent: #fff36b;
+  --manufacturer-tint: transparent;
+}
+html[data-contrast="true"] .manufacturer-preview-tag { color: #fff36b; border-color: #fff; }
+html[data-contrast="true"] .company-card .company-code { color: #8fe6ff; }
+html[data-contrast="true"] .company-logo-fallback {
+  color: #fff;
+  background: #000;
+  border-color: #fff;
+}
+html[data-contrast="true"] .password-toggle {
+  color: #fff36b;
+  background: #000;
+  border: 2px solid #fff;
+  box-shadow: none;
+  clip-path: none;
+}
+html[data-contrast="true"] a {
+  color: #8fe6ff;
+  text-decoration: underline;
+  text-decoration-thickness: .12em;
+}
+html[data-contrast="true"] a:hover { color: #fff; }
+html[data-contrast="true"] .main-nav a,
+html[data-contrast="true"] .button-quiet,
+html[data-contrast="true"] .accessibility-button,
+html[data-contrast="true"] .text-button {
+  color: #fff;
+  background: #000;
+  border: 2px solid #fff;
+}
+html[data-contrast="true"] .main-nav a.is-active,
+html[data-contrast="true"] .accessibility-button[aria-pressed="true"] {
+  color: #000;
+  background: #fff36b;
+  border-color: #fff36b;
+}
+html[data-contrast="true"] .button-primary,
+html[data-contrast="true"] .button-accent {
+  color: #000;
+  background: #fff36b;
+  border: 2px solid #fff;
+  box-shadow: none;
+}
+html[data-contrast="true"] .field input,
+html[data-contrast="true"] .field select,
+html[data-contrast="true"] .field textarea {
+  color: #fff;
+  background: #000;
+  border: 2px solid #fff;
+}
+html[data-contrast="true"] .field input::placeholder,
+html[data-contrast="true"] .field textarea::placeholder { color: #e6e6e6; opacity: 1; }
+html[data-contrast="true"] th,
+html[data-contrast="true"] td,
+html[data-contrast="true"] caption { color: #fff; border-color: #fff; }
+html[data-contrast="true"] :focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+
+@media (prefers-contrast: more) {
+  :focus-visible { outline-width: 4px; outline-offset: 3px; }
+  a { text-decoration-thickness: .12em; }
+  .field input, .field select, .field textarea { border-width: 2px; }
+}
+
+@media (forced-colors: active) {
+  a { color: LinkText; text-decoration: underline; }
+  button, .button, .field input, .field select, .field textarea {
+    border: 1px solid ButtonText;
+  }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+}

@@ -1,0 +1,199 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, errors, pageTheme: 'products' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">CADASTRO DE HARDWARE</p>
+    <h1><%= product ? 'Editar produto' : 'Novo produto' %></h1>
+    <p class="muted">Preencha as informações que serão usadas na ficha técnica.</p>
+  </div>
+  <a href="/products">Voltar aos produtos</a>
+</section>
+
+<% const data = formData || product || {}; %>
+
+<form
+  class="panel form-grid"
+  action="<%= product ? `/products/${product.id}` : '/products' %>"
+  method="post"
+>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="field">
+    <label for="sku">SKU</label>
+    <input id="sku" name="sku" required maxlength="40" value="<%= data.sku || '' %>">
+  </div>
+
+  <div class="field">
+    <label for="name">Nome comercial</label>
+    <input id="name" name="name" required maxlength="140" value="<%= data.name || '' %>">
+  </div>
+
+  <div class="field">
+    <label for="category">Categoria</label>
+    <input
+      id="category"
+      name="category"
+      required
+      value="<%= data.category || '' %>"
+      placeholder="Notebook, memória, GPU..."
+    >
+  </div>
+
+  <div class="field">
+    <label for="manufacturer">Fabricante / marca</label>
+    <input
+      id="manufacturer"
+      name="manufacturer"
+      list="manufacturerOptions"
+      required
+      value="<%= data.manufacturer || '' %>"
+      aria-describedby="manufacturerHelp"
+      autocomplete="off"
+    >
+    <datalist id="manufacturerOptions">
+      <% manufacturerBrands.forEach((brand) => { %>
+        <option
+          value="<%= brand.name %>"
+          data-brand="<%= brand.slug %>"
+          data-mark="<%= brand.mark %>"
+          data-logo-url="<%= brand.logoUrl %>"
+        ></option>
+      <% }) %>
+    </datalist>
+    <small id="manufacturerHelp">Escolha uma sugestão ou informe outra marca. O destino da expedição é definido separadamente.</small>
+  </div>
+
+  <div class="field">
+    <label for="model">Modelo</label>
+    <input id="model" name="model" required value="<%= data.model || '' %>">
+  </div>
+
+  <div
+    class="manufacturer-preview field-full"
+    id="manufacturerPreview"
+    data-brand="generic"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <div class="manufacturer-preview-visual">
+      <span class="manufacturer-preview-mark" id="manufacturerMark" aria-hidden="true">KS</span>
+      <img
+        class="manufacturer-preview-logo"
+        id="manufacturerLogo"
+        alt=""
+        aria-hidden="true"
+        hidden
+        referrerpolicy="no-referrer"
+      >
+    </div>
+    <div class="manufacturer-preview-copy">
+      <span class="manufacturer-preview-label">IDENTIDADE DO FABRICANTE</span>
+      <strong id="manufacturerName">Selecione ou informe uma marca</strong>
+      <p id="manufacturerDescription">A apresentação visual será atualizada conforme a marca reconhecida.</p>
+    </div>
+    <span class="manufacturer-preview-tag">FICHA DO PRODUTO</span>
+  </div>
+
+  <div class="field">
+    <label for="price">Preço unitário (R$)</label>
+    <input
+      id="price" name="price" type="number" min="0" max="999999.99" step="0.01" required
+      value="<%= data.priceCents != null ? (data.priceCents / 100).toFixed(2) : (data.price || '') %>"
+    >
+  </div>
+
+  <div class="field">
+    <label for="minimumStock">Estoque mínimo</label>
+    <input
+      id="minimumStock"
+      name="minimumStock"
+      type="number"
+      min="0"
+      step="1"
+      required
+      value="<%= data.minimumStock ?? 2 %>"
+    >
+  </div>
+
+  <% if (!product) { %>
+    <div class="field">
+      <label for="initialQuantity">Quantidade inicial em estoque</label>
+      <input
+        id="initialQuantity"
+        name="initialQuantity"
+        type="number"
+        min="0"
+        max="100000"
+        step="1"
+        required
+        value="<%= data.initialQuantity ?? 0 %>"
+        aria-describedby="initialQuantityHelp"
+      >
+      <small id="initialQuantityHelp">A quantidade informada será registrada como entrada no histórico de estoque.</small>
+    </div>
+  <% } %>
+
+  <div class="field">
+    <label for="processor">Processador</label>
+    <input id="processor" name="processor" value="<%= data.processor || '' %>">
+  </div>
+
+  <div class="field">
+    <label for="graphics">Placa gráfica</label>
+    <input id="graphics" name="graphics" value="<%= data.graphics || '' %>">
+  </div>
+
+  <div class="field">
+    <label for="memory">Memória RAM</label>
+    <input id="memory" name="memory" value="<%= data.memory || '' %>">
+  </div>
+
+  <div class="field">
+    <label for="storage">Armazenamento</label>
+    <input id="storage" name="storage" value="<%= data.storage || '' %>">
+  </div>
+
+  <div class="field">
+    <label for="display">Tela</label>
+    <input id="display" name="display" value="<%= data.display || '' %>">
+  </div>
+
+  <div class="image-url-import">
+    <div class="field">
+      <label for="imagePath">Imagem do produto (opcional)</label>
+      <input
+        id="imagePath"
+        name="imagePath"
+        type="text"
+        inputmode="url"
+        maxlength="240"
+        autocomplete="off"
+        placeholder="https://site.com/imagem.webp"
+        value="<%= data.imagePath || '' %>"
+        aria-describedby="imagePathHelp"
+      >
+      <small id="imagePathHelp">
+        Cole uma URL HTTPS pública ou use um arquivo autorizado em /assets/products/.
+        A imagem é carregada diretamente da origem e não é copiada para o servidor.
+      </small>
+    </div>
+    <div class="image-preview" id="imagePreview">
+      <p class="image-preview-message" id="imagePreviewMessage" role="status" aria-live="polite">
+        PRÉVIA // INFORME UMA URL DE IMAGEM
+      </p>
+      <img src="" alt="Prévia da imagem do produto" hidden referrerpolicy="no-referrer">
+    </div>
+  </div>
+
+  <div class="field field-full">
+    <label for="description">Descrição</label>
+    <textarea id="description" name="description" rows="3"><%= data.description || '' %></textarea>
+  </div>
+
+  <div class="form-actions field-full">
+    <button class="button button-primary" type="submit">Salvar produto</button>
+    <a class="button button-quiet" href="/products">Cancelar</a>
+  </div>
+</form>
+
+<%- include('../partials/fim-pagina') %>

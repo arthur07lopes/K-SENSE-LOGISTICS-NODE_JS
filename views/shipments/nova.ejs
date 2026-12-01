@@ -1,0 +1,55 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'shipments' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">PLANEJAMENTO DE EXPEDIÇÃO</p>
+    <h1>Nova expedição</h1>
+    <p class="muted">Defina a empresa destinatária e os itens para preparar a expedição.</p>
+  </div>
+</section>
+
+<form action="/shipments/preview" method="post" class="panel form-stack">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="field">
+    <label for="companyId">Empresa destinatária</label>
+    <select id="companyId" name="companyId" required>
+      <option value="">Selecione a empresa destinatária</option>
+      <% companies.forEach((company) => { %>
+        <option value="<%= company.id %>"><%= company.name %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <h2>Itens para expedição</h2>
+  <% if (!products.length) { %>
+    <p class="empty-state">Não há produtos com saldo disponível. Registre uma entrada no estoque.</p>
+  <% } else { %>
+    <div class="shipment-select-list">
+      <% products.forEach((product, index) => { %>
+        <fieldset class="shipment-select-item">
+          <legend><%= product.name %> - <%= product.sku %></legend>
+          <p class="muted">Saldo disponível: <%= product.quantity %> unidades</p>
+          <input type="hidden" name="items[<%= index %>][productId]" value="<%= product.id %>">
+          <div class="field">
+            <label for="qty-<%= index %>">Quantidade para expedição</label>
+            <input
+              id="qty-<%= index %>"
+              name="items[<%= index %>][quantity]"
+              type="number" min="0" max="<%= product.quantity %>" value="0" step="1"
+            >
+          </div>
+        </fieldset>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <p class="notice notice-info" role="note">
+    A confirmação registra a saída no estoque deste sistema. Nenhum pedido é transmitido à empresa destinatária.
+  </p>
+  <button class="button button-primary" type="submit" <%= products.length ? '' : 'disabled' %>>
+    Revisar dados da expedição
+  </button>
+</form>
+
+<%- include('../partials/fim-pagina') %>

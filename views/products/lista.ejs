@@ -1,0 +1,95 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'products' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">CATÁLOGO INTERNO</p>
+    <h1>Produtos</h1>
+    <p class="muted">Cadastre equipamentos e suas especificações técnicas.</p>
+  </div>
+  <a class="button button-primary" href="/products/new">Adicionar produto</a>
+</section>
+
+<nav class="catalog-tabs" aria-label="Catálogo de produtos">
+  <a href="/products" aria-current="page">Ativos</a>
+  <a href="/products/archived">Arquivados</a>
+</nav>
+
+<section class="panel">
+  <% if (!products.length) { %>
+    <p class="empty-state">Nenhum produto ativo. Cadastre o primeiro equipamento.</p>
+  <% } else { %>
+    <div
+      class="table-scroll"
+      role="region"
+      aria-label="Tabela de produtos; use as setas ou a rolagem horizontal se necessário"
+      tabindex="0"
+    >
+      <table>
+        <caption>Produtos ativos e saldo atual</caption>
+        <thead>
+          <tr>
+            <th scope="col">SKU</th>
+            <th scope="col">Produto</th>
+            <th scope="col">Fabricante / modelo</th>
+            <th scope="col">Saldo</th>
+            <th scope="col">Preço</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach((product) => { %>
+            <tr>
+              <td><code><%= product.sku %></code></td>
+              <td class="product-cell">
+                <strong><%= product.name %></strong>
+                <% if (product.imagePath) { %>
+                  <a
+                    class="product-image-link"
+                    href="<%= product.imagePath %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Abrir imagem em tamanho original: <%= product.name %>"
+                  >
+                    <img
+                      class="product-thumb"
+                      src="<%= product.imagePath %>"
+                      alt="Imagem ilustrativa de <%= product.name %>"
+                      width="320"
+                      height="220"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                    >
+                  </a>
+                <% } %>
+              </td>
+              <td>
+                <%= product.manufacturer %><br>
+                <span class="muted"><%= product.model %></span>
+              </td>
+              <td>
+                <span class="stock-value <%= product.quantity <= product.minimumStock ? 'stock-low' : '' %>">
+                  <%= product.quantity %>
+                  <% if (product.quantity <= product.minimumStock) { %>
+                    <span class="visually-hidden"> — no estoque mínimo</span>
+                  <% } %>
+                </span>
+              </td>
+              <td><%= formatMoney(product.priceCents) %></td>
+              <td>
+                <div class="action-row">
+                  <a href="/products/<%= product.id %>/edit">Editar</a>
+                  <form action="/products/<%= product.id %>/archive" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="text-button" type="submit">Arquivar</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/fim-pagina') %>

@@ -1,0 +1,46 @@
+<%
+  const isCurrent = (basePath) => typeof currentPath === 'string'
+    && (currentPath === basePath || currentPath.startsWith(`${basePath}/`));
+%>
+<header class="topbar">
+  <a class="brand" href="/dashboard" aria-label="K-SENSE LOGISTICS - página inicial">
+    <span class="brand-mark" aria-hidden="true">KS</span>
+    <span class="brand-name">K-SENSE <small>LOGISTICS</small></span>
+  </a>
+  <div class="accessibility-controls" role="group" aria-label="Preferências de acessibilidade">
+    <button
+      class="accessibility-button"
+      type="button"
+      data-accessibility-text
+      aria-pressed="false"
+    >Aumentar texto</button>
+    <button
+      class="accessibility-button"
+      type="button"
+      data-accessibility-contrast
+      aria-pressed="false"
+    >Alto contraste</button>
+  </div>
+  <% if (currentUser) { %>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="/dashboard" class="<%= isCurrent('/dashboard') ? 'is-active' : '' %>" <%- isCurrent('/dashboard') ? 'aria-current="page"' : '' %>>Painel</a>
+      <a href="/products" class="<%= isCurrent('/products') ? 'is-active' : '' %>" <%- isCurrent('/products') ? 'aria-current="page"' : '' %>>Produtos</a>
+      <a href="/inventory" class="<%= isCurrent('/inventory') ? 'is-active' : '' %>" <%- isCurrent('/inventory') ? 'aria-current="page"' : '' %>>Estoque</a>
+      <a href="/companies" class="<%= isCurrent('/companies') ? 'is-active' : '' %>" <%- isCurrent('/companies') ? 'aria-current="page"' : '' %>>Destinos</a>
+      <a href="/payments" class="<%= isCurrent('/payments') ? 'is-active' : '' %>" <%- isCurrent('/payments') ? 'aria-current="page"' : '' %>>Pagamentos</a>
+      <a href="/shipments/new" class="<%= isCurrent('/shipments') ? 'is-active' : '' %>" <%- isCurrent('/shipments') ? 'aria-current="page"' : '' %>>Expedição</a>
+    </nav>
+    <div class="user-area">
+      <span class="user-name"><%= currentUser.name %></span>
+      <form action="/logout" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="button button-quiet button-small" type="submit">Sair</button>
+      </form>
+    </div>
+  <% } else { %>
+    <nav class="main-nav" aria-label="Navegação de conta">
+      <a href="/login" class="<%= isCurrent('/login') ? 'is-active' : '' %>" <%- isCurrent('/login') ? 'aria-current="page"' : '' %>>Entrar</a>
+      <a href="/register" class="<%= isCurrent('/register') ? 'is-active' : '' %>" <%- isCurrent('/register') ? 'aria-current="page"' : '' %>>Criar conta</a>
+    </nav>
+  <% } %>
+</header>

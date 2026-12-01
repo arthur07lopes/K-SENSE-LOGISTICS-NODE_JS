@@ -1,0 +1,57 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, errors, pageTheme: 'login' }) %>
+
+<section class="auth-panel">
+  <p class="eyebrow">ACESSO DO OPERADOR</p>
+  <h1>Entrar</h1>
+  <p class="muted">Use sua conta para abrir o painel de operações.</p>
+
+  <form action="/login" method="post" class="form-stack">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="username"
+        required
+        value="<%= formData?.email || '' %>"
+      >
+    </div>
+
+    <div class="field">
+      <label for="password">Senha</label>
+      <div class="password-input">
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
+        <button
+          class="password-toggle"
+          type="button"
+          data-password-toggle
+          aria-controls="password"
+          aria-label="Mostrar senha"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12 5 8.5 8 6.5 12 5l4 1.5 3 2L22 12l-3 3.5-3 2-4 1.5-4-1.5-3-2L2 12Z"></path>
+            <circle class="password-eye-pupil" cx="12" cy="12" r="2.5"></circle>
+            <path class="password-eye-slash" d="m4 4 16 16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="button button-primary" type="submit">Entrar no sistema</button>
+  </form>
+
+  <p class="auth-switch">
+    Ainda não tem conta? <a href="/register">Criar cadastro</a>
+  </p>
+</section>
+
+<%- include('../partials/fim-pagina') %>

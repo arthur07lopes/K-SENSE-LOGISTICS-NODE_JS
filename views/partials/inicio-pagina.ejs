@@ -1,0 +1,5 @@
+<%- include('cabecalho', { pageTitle, csrfToken, pageTheme: typeof pageTheme !== 'undefined' ? pageTheme : 'default' }) %>
+<%- include('navegacao') %>
+<div class="page-wrap">
+  <%- include('notificacoes', { flash, errors: typeof errors !== 'undefined' ? errors : [] }) %>
+  <main id="main-content" class="main-content" tabindex="-1">

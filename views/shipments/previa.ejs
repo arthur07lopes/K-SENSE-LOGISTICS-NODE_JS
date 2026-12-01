@@ -1,0 +1,70 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'shipments' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">CONFERÊNCIA FINAL</p>
+    <h1>Revisar expedição</h1>
+    <p class="muted">Confira a empresa destinatária, os itens e as quantidades antes de registrar a saída.</p>
+  </div>
+</section>
+
+<section class="preview-banner" id="preview-banner">
+  <p class="eyebrow">EMPRESA DESTINATÁRIA</p>
+  <h2><%= draft.company.name %></h2>
+  <a href="<%= draft.company.website %>" target="_blank" rel="noopener noreferrer">
+    Consultar site oficial (abre em nova aba)
+  </a>
+  <p class="notice notice-info" role="note">
+    Registro local: esta expedição não envia pedidos nem notificações ao site da empresa.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Itens da expedição</h2>
+  <div
+      class="table-scroll"
+      role="region"
+      aria-label="Tabela de revisão da expedição; use as setas ou a rolagem horizontal se necessário"
+      tabindex="0"
+    >
+    <table>
+      <caption>Produtos e quantidades previstos para esta expedição</caption>
+      <thead>
+        <tr>
+          <th scope="col">Produto / SKU</th>
+          <th scope="col">Especificações</th>
+          <th scope="col">Qtd.</th>
+          <th scope="col">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% draft.items.forEach((item) => { %>
+          <tr>
+            <td>
+              <strong><%= item.name %></strong><br>
+              <code><%= item.sku %></code>
+            </td>
+            <td><pre class="spec-list"><%= item.specifications %></pre></td>
+            <td><%= item.quantity %></td>
+            <td><%= formatMoney(item.subtotalCents) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="total-line">Valor total dos itens: <strong><%= formatMoney(draft.totalCents) %></strong></p>
+</section>
+
+<form id="confirm-shipment-form" action="/shipments/confirm" method="post" class="confirm-panel">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <p id="shipment-status" class="live-status" role="status" aria-live="polite">
+    Ao confirmar, você será direcionado ao checkout Stripe. A expedição só será concluída após a confirmação do pagamento.
+  </p>
+  <button id="confirm-shipment-button" class="button button-primary" type="submit">
+    Pagar e confirmar expedição
+  </button>
+  <a class="button button-quiet" href="/shipments/new">Voltar e editar</a>
+</form>
+
+<script src="/js/previa-expedicao.js" defer></script>
+<%- include('../partials/fim-pagina') %>

@@ -1,0 +1,11 @@
+<% if (flash) { %>
+  <div class="notice notice-<%= flash.type %>" role="status" aria-live="polite">
+    <%= flash.message %>
+  </div>
+<% } %>
+<% if (typeof errors !== 'undefined' && errors.length) { %>
+  <div class="notice notice-error" role="alert" tabindex="-1">
+    <h2>Revise estas informações</h2>
+    <ul><% errors.forEach((error) => { %><li><%= error %></li><% }) %></ul>
+  </div>
+<% } %>

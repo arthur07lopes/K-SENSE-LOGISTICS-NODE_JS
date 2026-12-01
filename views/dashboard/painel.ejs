@@ -1,0 +1,95 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'dashboard' }) %>
+
+<section class="page-heading dashboard-hero">
+  <div>
+    <p class="eyebrow">CENTRAL DE OPERAÇÕES</p>
+    <h1>Visão geral</h1>
+    <p class="muted">Acompanhe o estoque e as expedições registradas localmente.</p>
+  </div>
+  <div class="dashboard-system-stamp" aria-label="Modo demonstrativo local">
+    <span>KS // NODE 01</span>
+    <strong>DEMO LOCAL</strong>
+  </div>
+  <a class="button button-primary" href="/shipments/new">Nova expedição</a>
+</section>
+
+<section class="metric-grid dashboard-metrics" aria-label="Indicadores principais">
+  <article class="metric-card dashboard-stat">
+    <span class="dashboard-stat-code" aria-hidden="true">01 // CATÁLOGO</span>
+    <span class="dashboard-stat-label">Produtos ativos</span>
+    <strong><%= metrics.productCount %></strong>
+    <span class="dashboard-stat-foot" aria-hidden="true">REGISTROS ATIVOS</span>
+  </article>
+  <article class="metric-card dashboard-stat">
+    <span class="dashboard-stat-code" aria-hidden="true">02 // ROTAS</span>
+    <span class="dashboard-stat-label">Empresas destinatárias</span>
+    <strong><%= metrics.companyCount %></strong>
+    <span class="dashboard-stat-foot" aria-hidden="true">EMPRESAS DISPONÍVEIS</span>
+  </article>
+  <article class="metric-card dashboard-stat">
+    <span class="dashboard-stat-code" aria-hidden="true">03 // LOGÍSTICA</span>
+    <span class="dashboard-stat-label">Expedições</span>
+    <strong><%= metrics.shipmentCount %></strong>
+    <span class="dashboard-stat-foot" aria-hidden="true">REGISTROS LOCAIS</span>
+  </article>
+  <article class="metric-card dashboard-stat dashboard-stat-warning">
+    <span class="dashboard-stat-code" aria-hidden="true">04 // ALERTA</span>
+    <span class="dashboard-stat-label">Produtos no estoque mínimo</span>
+    <strong><%= metrics.lowStockCount %></strong>
+    <span class="dashboard-stat-foot" aria-hidden="true">ATENÇÃO DE ESTOQUE</span>
+  </article>
+</section>
+
+<section class="panel dashboard-activity">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">RASTREABILIDADE</p>
+      <h2>Movimentações recentes</h2>
+    </div>
+    <div class="dashboard-activity-actions">
+      <span class="dashboard-local-tag">LOG // LOCAL</span>
+      <a href="/inventory">Ver estoque</a>
+    </div>
+  </div>
+
+  <% if (!recentMovements.length) { %>
+    <div class="dashboard-empty-state">
+      <span class="dashboard-empty-code" aria-hidden="true">00</span>
+      <div>
+        <strong>FEED SEM REGISTROS</strong>
+        <p>Ainda não existem movimentações. Registre uma entrada no menu Estoque para iniciar o histórico.</p>
+      </div>
+    </div>
+  <% } else { %>
+    <div
+      class="table-scroll"
+      role="region"
+      aria-label="Tabela de movimentações recentes; use as setas ou a rolagem horizontal se necessário"
+      tabindex="0"
+    >
+      <table>
+        <caption>Últimas seis movimentações registradas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Produto</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Quantidade</th>
+            <th scope="col">Saldo final</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentMovements.forEach((movement) => { %>
+            <tr>
+              <td><%= movement.Product?.name || 'Produto removido' %></td>
+              <td><%= movement.type === 'ENTRY' ? 'Entrada' : 'Saída' %></td>
+              <td><%= movement.quantity %></td>
+              <td><%= movement.balanceAfter %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/fim-pagina') %>

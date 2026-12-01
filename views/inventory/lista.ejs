@@ -1,0 +1,87 @@
+<%- include('../partials/inicio-pagina', { pageTitle, flash, pageTheme: 'inventory' }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">MOVIMENTAÇÃO CONTROLADA</p>
+    <h1>Estoque</h1>
+    <p class="muted">Registre entradas e saídas. O sistema bloqueia saldo negativo.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Registrar movimentação</h2>
+  <form action="/inventory/movements" method="post" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label for="productId">Produto</label>
+      <select id="productId" name="productId" required>
+        <option value="">Selecione</option>
+        <% products.forEach((product) => { %>
+          <option value="<%= product.id %>">
+            <%= product.sku %> - <%= product.name %> (saldo: <%= product.quantity %>)
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="type">Tipo</label>
+      <select id="type" name="type" required>
+        <option value="ENTRY">Entrada</option>
+        <option value="EXIT">Saída</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="quantity">Quantidade</label>
+      <input id="quantity" name="quantity" type="number" min="1" step="1" required>
+    </div>
+    <div class="field">
+      <label for="note">Motivo</label>
+      <input id="note" name="note" maxlength="240" required placeholder="Compra, conferência, devolução...">
+    </div>
+    <div class="field-full">
+      <button class="button button-primary" type="submit">Registrar movimentação</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Histórico recente</h2>
+  <div
+      class="table-scroll"
+      role="region"
+      aria-label="Tabela do histórico de estoque; use as setas ou a rolagem horizontal se necessário"
+      tabindex="0"
+    >
+    <table>
+      <caption>Movimentos mais recentes do estoque</caption>
+      <thead>
+        <tr>
+          <th scope="col">Data</th>
+          <th scope="col">Produto</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Qtd.</th>
+          <th scope="col">Saldo final</th>
+          <th scope="col">Motivo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% movements.forEach((movement) => { %>
+          <tr>
+            <td>
+              <time datetime="<%= movement.createdAt.toISOString() %>">
+                <%= movement.createdAt.toLocaleString('pt-BR') %>
+              </time>
+            </td>
+            <td><%= movement.Product?.name || 'Produto removido' %></td>
+            <td><%= movement.type === 'ENTRY' ? 'Entrada' : 'Saída' %></td>
+            <td><%= movement.quantity %></td>
+            <td><%= movement.balanceAfter %></td>
+            <td><%= movement.note %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('../partials/fim-pagina') %>
